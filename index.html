@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>하루 30분 학습</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F4F0;--surface:#FFF;--s2:#F0EEE9;--s3:#E8E5DF;
+  --border:#E0DDD6;--text:#18160F;--t2:#6A6560;--t3:#A09C95;
+  --math:#3B5BDB;--math-bg:#EEF2FF;--eng:#0C7A6E;--eng-bg:#E6FAF8;
+  --soc:#B45309;--soc-bg:#FFF8ED;--gold:#D97706;
+  --ok:#15803D;--ok-bg:#F0FDF4;--ok-bdr:#86EFAC;
+  --rad:14px;--rad-s:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);padding-bottom:72px;}
+
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 15px 10px;position:sticky;top:0;z-index:200;}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.hdr-title{font-size:16px;font-weight:900;}
+.hdr-sub{font-size:10px;color:var(--t3);margin-top:2px;}
+.week-badge{font-size:10px;font-weight:700;background:var(--math-bg);color:var(--math);padding:3px 10px;border-radius:20px;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.kpi{background:var(--s2);border-radius:var(--rad-s);padding:6px 5px;text-align:center;}
+.kpi.g{background:#FFFBEB;}
+.kpi-icon{font-size:13px;line-height:1.4;}
+.kpi-val{font-size:14px;font-weight:700;margin-top:1px;}
+.kpi-lbl{font-size:9px;color:var(--t3);}
+
+.sub-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:110px;z-index:100;}
+.stab{flex:1;padding:10px 4px;border:none;background:none;font-family:'Noto Sans KR',sans-serif;font-size:11px;font-weight:500;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;}
+.stab.on.soc{color:var(--soc);border-color:var(--soc);}
+.stab.on.math{color:var(--math);border-color:var(--math);}
+.stab.on.eng{color:var(--eng);border-color:var(--eng);}
+.stab.on.rwd{color:var(--gold);border-color:var(--gold);}
+
+.panel{display:none;padding:13px 13px 0;}.panel.on{display:block;}
+
+.loading-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:30px 20px;text-align:center;margin-bottom:12px;}
+.loading-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--math);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:13px;color:var(--t2);}
+.loading-sub{font-size:11px;color:var(--t3);margin-top:4px;}
+
+.error-box{background:#FEF2F2;border:1px solid #FCA5A5;border-radius:var(--rad);padding:16px;margin-bottom:12px;font-size:12px;color:#B91C1C;text-align:center;}
+.retry-btn{margin-top:10px;padding:7px 16px;background:#B91C1C;color:white;border:none;border-radius:var(--rad-s);cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:12px;}
+
+.m-tip{background:var(--soc-bg);border:1px solid #FED7AA;border-radius:var(--rad-s);padding:9px 12px;margin-bottom:11px;font-size:11px;color:#92400E;line-height:1.65;}
+
+.nc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);margin-bottom:11px;overflow:hidden;}
+.nc-hd{padding:9px 13px;display:flex;align-items:center;gap:8px;}
+.nc-tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;}
+.nc-ttl{font-size:12px;font-weight:700;flex:1;line-height:1.4;}
+.nc-bd{padding:9px 13px;}
+.story{font-size:11px;color:var(--t2);line-height:1.85;margin-bottom:9px;}
+.key{background:var(--s2);border-radius:var(--rad-s);padding:8px 10px;margin-bottom:9px;}
+.key-lbl{font-size:9px;font-weight:700;color:var(--t3);margin-bottom:3px;}
+.key-txt{font-size:11px;line-height:1.8;}
+.qz-q{font-size:11px;font-weight:700;margin-bottom:6px;}
+.qz-opts{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;}
+.qopt{font-size:10px;padding:4px 10px;border:1px solid var(--border);border-radius:16px;background:var(--surface);cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--text);}
+.qopt.ok{background:var(--ok-bg);border-color:var(--ok-bdr);color:var(--ok);font-weight:700;}
+.qopt.no{background:#FEF2F2;border-color:#FCA5A5;color:#B91C1C;}
+.qz-fb{font-size:10px;padding:4px 8px;border-radius:var(--rad-s);margin-bottom:6px;display:none;line-height:1.5;}
+.qz-fb.good{background:var(--ok-bg);color:var(--ok);}
+.qz-fb.bad{background:#FEF2F2;color:#B91C1C;}
+.sdone{font-size:11px;font-weight:700;padding:6px 13px;border:1.5px solid #FED7AA;border-radius:20px;background:var(--surface);cursor:pointer;color:var(--soc);font-family:'Noto Sans KR',sans-serif;}
+.sdone.done{background:var(--soc);color:#fff;border-color:var(--soc);}
+
+.cbox{border-radius:var(--rad-s);padding:10px 12px;margin-bottom:11px;}
+.cbox.math{background:var(--math-bg);border:1px solid #C7D2FE;}
+.cbox.math .ct{font-size:11px;font-weight:700;color:#3730A3;margin-bottom:3px;}
+.cbox.math .cb{font-size:11px;color:#4338CA;line-height:1.8;}
+.cbox.eng{background:var(--eng-bg);border:1px solid #A5F3FC;}
+.cbox.eng .ct{font-size:11px;font-weight:700;color:var(--eng);margin-bottom:3px;}
+.cbox.eng .cb{font-size:11px;color:var(--eng);line-height:1.8;}
+.sec-lbl{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);margin-bottom:7px;}
+
+.qc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:11px 12px;margin-bottom:9px;transition:all .2s;}
+.qc.done{border-color:var(--ok-bdr);background:var(--ok-bg);}
+.qh{display:flex;align-items:flex-start;gap:7px;}
+.qnum{font-size:10px;font-weight:700;color:var(--t3);min-width:38px;padding-top:2px;}
+.qtxt{font-size:12px;flex:1;line-height:1.65;}
+.qtag{display:inline-block;font-size:8px;font-weight:700;padding:1px 5px;border-radius:6px;margin-left:4px;}
+.tc{background:#FCE7F3;color:#9D174D;}.ta{background:#FEF3C7;color:#92400E;}.ts{background:#DCFCE7;color:#15803D;}
+.qacts{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;}
+.bs{font-size:10px;padding:4px 9px;border:1px solid var(--border);border-radius:var(--rad-s);background:var(--surface);color:var(--t2);cursor:pointer;font-family:'Noto Sans KR',sans-serif;}
+.bdone{border-color:var(--ok-bdr);color:var(--ok);}
+.bdone.cp{background:var(--ok);color:#fff;border-color:var(--ok);}
+.hb{font-size:11px;color:var(--t3);margin-top:5px;padding-top:5px;border-top:1px solid var(--border);display:none;line-height:1.65;}
+.ab{background:var(--s2);border-radius:var(--rad-s);padding:8px 10px;margin-top:5px;font-size:11px;display:none;line-height:1.7;}
+.ab .al{font-size:9px;font-weight:700;color:var(--t3);margin-bottom:2px;}
+.wb{background:#FFFBEB;border:1px solid #FDE68A;border-radius:var(--rad-s);padding:7px 10px;margin-top:4px;font-size:11px;color:#92400E;display:none;line-height:1.7;}
+.wb .wl{font-size:9px;font-weight:700;color:#B45309;margin-bottom:2px;}
+
+textarea{width:100%;margin-top:7px;min-height:48px;border:1px solid var(--border);border-radius:var(--rad-s);padding:7px 9px;font-size:12px;font-family:'Noto Sans KR',sans-serif;background:var(--surface);color:var(--text);resize:vertical;}
+
+.rcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad);padding:12px 13px;margin-bottom:10px;}
+.rcard-t{font-size:12px;font-weight:700;margin-bottom:10px;}
+.ms{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border);}
+.ms:last-child{border-bottom:none;}
+.ms-ico{font-size:18px;width:26px;text-align:center;}
+.ms-info{flex:1;}
+.ms-name{font-size:11px;font-weight:700;}
+.ms-desc{font-size:10px;color:var(--t3);margin-top:1px;}
+.ms-bw{height:4px;background:var(--s2);border-radius:2px;margin-top:4px;}
+.ms-bf{height:4px;border-radius:2px;background:#FCD34D;transition:width .6s;}
+.ms-pt{font-size:10px;font-weight:700;color:var(--soc);white-space:nowrap;}
+.earn-g{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.earn-i{background:var(--s2);border-radius:var(--rad-s);padding:8px 9px;font-size:10px;color:var(--t2);line-height:1.7;}
+.earn-i strong{color:var(--text);font-size:12px;}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:200;}
+.nbtn{flex:1;padding:9px 4px 10px;border:none;background:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--t3);}
+.nbtn.on.soc{color:var(--soc);}
+.nbtn.on.math{color:var(--math);}
+.nbtn.on.eng{color:var(--eng);}
+.nbtn.on.rwd{color:var(--gold);}
+.n-ico{font-size:19px;line-height:1;}
+.n-lbl{font-size:9px;font-weight:500;}
+
+.toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(16px);background:#18160F;color:#fff;font-size:11px;font-weight:700;padding:7px 16px;border-radius:20px;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;z-index:300;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">📚 하루 30분 학습</div>
+      <div class="hdr-sub" id="dateLabel">날짜 로딩 중...</div>
+    </div>
+    <div class="week-badge" id="dayBadge">Day 1 / 180</div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi g"><div class="kpi-icon">⭐</div><div class="kpi-val" id="kPts">0</div><div class="kpi-lbl">누적 포인트</div></div>
+    <div class="kpi"><div class="kpi-icon">🔥</div><div class="kpi-val" id="kStreak">0일</div><div class="kpi-lbl">연속 출석</div></div>
+    <div class="kpi"><div class="kpi-icon">✅</div><div class="kpi-val" id="kToday">0/10</div><div class="kpi-lbl">오늘 완료</div></div>
+    <div class="kpi"><div class="kpi-icon">🎁</div><div class="kpi-val" id="kNext">50pt</div><div class="kpi-lbl">다음 보상까지</div></div>
+  </div>
+</div>
+
+<div class="sub-tabs">
+  <button class="stab on soc" id="tab-soc" onclick="swSub('soc',this)">🌅 사회</button>
+  <button class="stab math" id="tab-math" onclick="swSub('math',this)">📐 수학</button>
+  <button class="stab eng" id="tab-eng" onclick="swSub('eng',this)">📖 영어</button>
+  <button class="stab rwd" id="tab-rwd" onclick="swSub('rwd',this)">🏆 보상</button>
+</div>
+
+<div class="panel on" id="panel-soc"><div id="soc-content"></div></div>
+<div class="panel" id="panel-math"><div id="math-content"></div></div>
+<div class="panel" id="panel-eng"><div id="eng-content"></div></div>
+<div class="panel" id="panel-rwd"><div id="rwd-content"></div></div>
+
+<div class="bnav">
+  <button class="nbtn on soc" onclick="swSub('soc',this)"><span class="n-ico">🌅</span><span class="n-lbl">사회</span></button>
+  <button class="nbtn math" onclick="swSub('math',this)"><span class="n-ico">📐</span><span class="n-lbl">수학</span></button>
+  <button class="nbtn eng" onclick="swSub('eng',this)"><span class="n-ico">📖</span><span class="n-lbl">영어</span></button>
+  <button class="nbtn rwd" onclick="swSub('rwd',this)"><span class="n-ico">🏆</span><span class="n-lbl">보상</span></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const WORKER_URL = 'https://study-proxy.joori82.workers.dev';
+const START_DATE = new Date('2026-04-11');
+
+// 커리큘럼 설정
+const CURRICULUM = {
+  math: [
+    {month:1, topic:'수와 연산 - 소인수분해', detail:'소수, 합성수, 소인수분해, 최대공약수, 최소공배수'},
+    {month:1, topic:'수와 연산 - 정수와 유리수', detail:'정수, 유리수, 절댓값, 수직선, 덧셈뺄셈, 곱셈나눗셈'},
+    {month:2, topic:'문자와 식 - 문자의 사용', detail:'문자식, 계수, 차수, 일차식, 동류항'},
+    {month:2, topic:'문자와 식 - 일차방정식', detail:'방정식, 항등식, 이항, 일차방정식 풀기, 문장제'},
+    {month:3, topic:'좌표평면과 그래프', detail:'좌표, 사분면, 그래프, 정비례, 반비례'},
+    {month:3, topic:'중2 - 일차함수', detail:'일차함수, 기울기, y절편, 그래프, 연립방정식과 연결'},
+    {month:4, topic:'중2 - 연립방정식', detail:'연립방정식, 가감법, 대입법, 응용문제'},
+    {month:4, topic:'중2 - 도형의 성질', detail:'삼각형, 사각형, 닮음, 피타고라스 기초'},
+    {month:5, topic:'중3 - 인수분해와 이차방정식', detail:'인수분해, 이차방정식, 근의 공식'},
+    {month:5, topic:'중3 - 이차함수', detail:'이차함수, 꼭짓점, 축, 그래프, 수능 직결'},
+    {month:6, topic:'중3 - 삼각비와 통계', detail:'삼각비, 피타고라스, 통계, 전 단원 복습'},
+  ],
+  eng: [
+    {month:1, topic:'핵심 동사 패턴 1', detail:'determine, contribute to, significant, overcome, essential, lead to'},
+    {month:1, topic:'핵심 동사 패턴 2', detail:'achieve, require, in order to, tend to, focus on, instead of'},
+    {month:2, topic:'조동사와 수동태', detail:'can/could, must/should, may/might, 수동태 구조'},
+    {month:2, topic:'to부정사와 동명사', detail:'to부정사 용법, 동명사 용법, 혼동 표현'},
+    {month:3, topic:'관계대명사', detail:'who, which, that, 관계대명사 계속적 용법'},
+    {month:3, topic:'분사와 분사구문', detail:'현재분사, 과거분사, 분사구문 의미와 형태'},
+    {month:4, topic:'접속사 구조', detail:'although, whereas, however, therefore, 복합문장'},
+    {month:4, topic:'비교급과 최상급', detail:'비교급, 최상급, as~as, 배수 표현'},
+    {month:5, topic:'수능 빈출 어구 1', detail:'관용어구 150개 중 75개, 독해 지문 훈련'},
+    {month:5, topic:'수능 빈출 어구 2', detail:'관용어구 150개 나머지, 단락 영작'},
+    {month:6, topic:'실전 독해와 종합', detail:'수능 유형 독해, 어법 종합, 내신 대비'},
+  ],
+  soc: [
+    {month:1, topic:'지리 - 기후와 자연환경', detail:'기후 요인, 열대, 건조, 온대, 냉대, 한대 기후'},
+    {month:2, topic:'지리 - 인구와 도시', detail:'세계 인구 분포, 인구 변화, 도시화, 도시 문제'},
+    {month:3, topic:'역사 - 선사시대~고려', detail:'선사시대, 고조선, 삼국시대, 통일신라, 고려'},
+    {month:4, topic:'역사 - 조선~근현대', detail:'조선, 일제강점기, 광복, 대한민국 수립, 현대'},
+    {month:5, topic:'일반사회 - 민주주의와 법', detail:'민주주의, 정치, 선거, 법의 의미, 헌법'},
+    {month:6, topic:'일반사회 - 경제', detail:'경제 주체, 시장, 무역, 금융, 전 단원 복습'},
+  ]
+};
+
+// 상태 관리
+let pts = 0, streak = 0;
+let todayData = {soc: null, math: null, eng: null};
+let doneSet = new Set();
+let curSub = 'soc';
+let isLoading = {soc: false, math: false, eng: false};
+
+function getToday() {
+  return new Date().toISOString().slice(0,10);
+}
+
+function getDayNum() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  START_DATE.setHours(0,0,0,0);
+  return Math.max(1, Math.floor((today - START_DATE) / 86400000) + 1);
+}
+
+function getMonthNum() {
+  const day = getDayNum();
+  return Math.min(6, Math.ceil(day / 30));
+}
+
+function getCurriculumTopic(subject) {
+  const month = getMonthNum();
+  const items = CURRICULUM[subject].filter(c => c.month === month);
+  const day = getDayNum();
+  return items[Math.floor((day-1) % items.length)] || CURRICULUM[subject][0];
+}
+
+function initDate() {
+  const d = new Date();
+  const wd = ['일','월','화','수','목','금','토'];
+  const mo = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  document.getElementById('dateLabel').textContent =
+    d.getFullYear()+'년 '+mo[d.getMonth()]+' '+d.getDate()+'일 ('+wd[d.getDay()]+') · 중1 수능대비';
+  document.getElementById('dayBadge').textContent = 'Day '+getDayNum()+' / 180';
+}
+
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('studyAppAI') || '{}');
+    if (raw.date === getToday()) {
+      pts = raw.pts || 0;
+      streak = raw.streak || 0;
+      doneSet = new Set(raw.done || []);
+      todayData = raw.content || {soc:null, math:null, eng:null};
+    } else {
+      // 새 날짜 - 스트릭 체크
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate()-1);
+      if (raw.date === yesterday.toISOString().slice(0,10)) {
+        streak = (raw.streak || 0) + 1;
+      } else {
+        streak = 1;
+      }
+      pts = raw.pts || 0;
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('studyAppAI', JSON.stringify({
+      date: getToday(),
+      pts, streak,
+      done: [...doneSet],
+      content: todayData
+    }));
+  } catch(e) {}
+}
+
+function updateKPI() {
+  document.getElementById('kPts').textContent = pts;
+  document.getElementById('kStreak').textContent = streak + '일';
+  const total = doneSet.size;
+  document.getElementById('kToday').textContent = total + '/10';
+  const milestones = [50,150,500,1500];
+  const next = milestones.find(m => m > pts) || 1500;
+  document.getElementById('kNext').textContent = (next-pts) + 'pt';
+  [[50,'b50','p50'],[150,'b150','p150'],[500,'b500','p500'],[1500,'b1500','p1500']].forEach(([mx,bid,pid]) => {
+    const b = document.getElementById(bid);
+    const p = document.getElementById(pid);
+    if(b) b.style.width = Math.min(100, Math.round(pts/mx*100)) + '%';
+    if(p) p.textContent = pts+'/'+mx;
+  });
+}
+
+function swSub(sub, btn) {
+  curSub = sub;
+  document.querySelectorAll('.stab,.nbtn').forEach(b => b.classList.remove('on'));
+  document.getElementById('tab-'+sub).classList.add('on');
+  document.querySelectorAll('.nbtn').forEach(b => {
+    if(b.onclick && b.onclick.toString().includes("'"+sub+"'")) b.classList.add('on');
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('panel-'+sub).classList.add('on');
+  window.scrollTo(0,0);
+  if(sub !== 'rwd') loadContent(sub);
+  else renderReward();
+}
+
+function showLoading(sub) {
+  const msgs = {
+    soc: ['사회 뉴스카드 작성 중...', '오늘의 핵심 개념 정리 중...'],
+    math: ['수학 문제 출제 중...', '비상교육 커리큘럼 확인 중...'],
+    eng: ['영어 표현 선별 중...', '수능 빈출 어구 정리 중...']
+  };
+  const m = msgs[sub] || ['로딩 중...'];
+  document.getElementById(sub+'-content').innerHTML = `
+    <div class="loading-box">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">${m[0]}</div>
+      <div class="loading-sub">${m[1] || ''}</div>
+    </div>`;
+}
+
+function showError(sub, msg) {
+  document.getElementById(sub+'-content').innerHTML = `
+    <div class="error-box">
+      ⚠️ ${msg}<br><br>인터넷 연결을 확인하고 다시 시도해주세요.
+      <br><button class="retry-btn" onclick="retryLoad('${sub}')">다시 시도</button>
+    </div>`;
+}
+
+function retryLoad(sub) {
+  todayData[sub] = null;
+  loadContent(sub);
+}
+
+async function loadContent(sub) {
+  if(sub === 'rwd') { renderReward(); return; }
+  if(todayData[sub]) { renderContent(sub, todayData[sub]); return; }
+  if(isLoading[sub]) return;
+  isLoading[sub] = true;
+  showLoading(sub);
+
+  const topic = getCurriculumTopic(sub);
+  const day = getDayNum();
+  const month = getMonthNum();
+
+  const prompts = {
+    soc: `당신은 동아출판 설규주 사회① 교과서 기반의 중학교 1학년 사회 선생님입니다.
+오늘(Day ${day}/180, ${month}개월차)의 주제: ${topic.topic}
+세부내용: ${topic.detail}
+
+다음 형식의 JSON만 출력하세요 (다른 텍스트 없이):
+{
+  "cards": [
+    {
+      "title": "뉴스 헤드라인 스타일 제목 (이모지 포함)",
+      "story": "2-3문장 스토리텔링 설명",
+      "keys": ["핵심1", "핵심2", "핵심3"],
+      "quiz": "퀴즈 질문",
+      "opts": [{"t":"선택지1","c":false},{"t":"선택지2","c":true},{"t":"선택지3","c":false}],
+      "fb_correct": "정답 피드백",
+      "fb_wrong": "오답 피드백"
+    }
+  ]
+}
+카드 3개를 만들어주세요. 각 카드는 ${topic.topic} 주제의 서로 다른 핵심 개념을 다뤄야 해요.`,
+
+    math: `당신은 비상교육 수학1(이진호) 기반의 중학교 수학 선생님입니다. 수능까지 이어지는 원리 중심 수업을 합니다.
+오늘(Day ${day}/180, ${month}개월차)의 주제: ${topic.topic}
+세부내용: ${topic.detail}
+
+다음 형식의 JSON만 출력하세요:
+{
+  "concept": "오늘 개념 설명 (2-3문장, 수능 연결 포함)",
+  "questions": [
+    {
+      "num": "문제 1",
+      "type": "개념확인",
+      "q": "문제 내용",
+      "hint": "힌트",
+      "answer": "정답 및 풀이",
+      "why": "왜 이렇게 되는지 원리 설명 (수능 연결)"
+    }
+  ]
+}
+문제 3개를 만들어주세요. 난이도: 개념확인 1개, 응용 1개, 연결 1개.`,
+
+    eng: `당신은 동아출판 영어1(윤정미) 기반의 영어 선생님입니다. 수능 영어를 위한 중등 기초를 가르칩니다.
+오늘(Day ${day}/180, ${month}개월차)의 주제: ${topic.topic}
+세부내용: ${topic.detail}
+
+다음 형식의 JSON만 출력하세요:
+{
+  "concept": "오늘 핵심 표현 3개 설명 (한국어로, 수능 연결 포함)",
+  "questions": [
+    {
+      "num": "문제 1",
+      "type": "어휘",
+      "q": "문제 내용",
+      "answer": "정답 및 해설"
+    },
+    {
+      "num": "문제 2",
+      "type": "해석",
+      "q": "영문장",
+      "answer": "해석 및 문법 포인트"
+    },
+    {
+      "num": "문제 3",
+      "type": "어순배열",
+      "q": "배열할 단어들: word1 / word2 / word3 / word4 / word5",
+      "answer": "완성 문장 및 구조 설명"
+    },
+    {
+      "num": "문제 4",
+      "type": "자유작문",
+      "q": "오늘 표현 2개 이상 사용해 문장 쓰기",
+      "answer": "예시 문장"
+    }
+  ]
+}`
+  };
+
+  try {
+    const resp = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        messages: [{role:'user', content: prompts[sub]}]
+      })
+    });
+
+    if(!resp.ok) throw new Error('API 오류: ' + resp.status);
+
+    const data = await resp.json();
+    const text = data.content[0].text;
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+
+    todayData[sub] = parsed;
+    saveState();
+    renderContent(sub, parsed);
+  } catch(e) {
+    console.error(e);
+    showError(sub, '문제 생성 중 오류가 발생했어요.');
+  } finally {
+    isLoading[sub] = false;
+  }
+}
+
+function renderContent(sub, data) {
+  if(sub === 'soc') renderSoc(data);
+  else if(sub === 'math') renderMath(data);
+  else if(sub === 'eng') renderEng(data);
+}
+
+function renderSoc(data) {
+  const colors = [
+    {bg:'#FEF9C3',tagBg:'#FDE047',tagColor:'#713F12'},
+    {bg:'#DCFCE7',tagBg:'#86EFAC',tagColor:'#14532D'},
+    {bg:'#E0F2FE',tagBg:'#7DD3FC',tagColor:'#0C4A6E'},
+  ];
+  let h = `<div class="m-tip">🌅 <strong>아침 루틴:</strong> 세수 후 앉아서 카드 3장 (10분 목표)</div>`;
+  (data.cards||[]).forEach((card,i) => {
+    const c = colors[i % colors.length];
+    const id = 'sc'+i;
+    const done = doneSet.has(id);
+    h += `<div class="nc" id="${id}">
+      <div class="nc-hd" style="background:${c.bg}">
+        <span class="nc-tag" style="background:${c.tagBg};color:${c.tagColor}">중1 사회①</span>
+        <span class="nc-ttl" style="color:${c.tagColor}">${card.title}</span>
+      </div>
+      <div class="nc-bd">
+        <div class="story">${card.story}</div>
+        <div class="key"><div class="key-lbl">📌 꼭 외울 3가지</div><div class="key-txt">${(card.keys||[]).join('<br>')}</div></div>
+        <div class="qz-q">퀴즈: ${card.quiz}</div>
+        <div class="qz-opts">`;
+    (card.opts||[]).forEach(opt => {
+      h += `<button class="qopt" onclick="doQuiz(this,${opt.c},'sfb${i}','${(opt.c?card.fb_correct:card.fb_wrong)||''}','${card.fb_correct||''}','${card.fb_wrong||''}')">${opt.t}</button>`;
+    });
+    h += `</div><div class="qz-fb" id="sfb${i}"></div>
+        <button class="sdone ${done?'done':''}" id="sdone${i}" onclick="sDone('${id}','sdone${i}')">${done?'완료! ✓':'완료 +3pt 🎯'}</button>
+      </div></div>`;
+  });
+  document.getElementById('soc-content').innerHTML = h;
+}
+
+function renderMath(data) {
+  const concept = (data.concept||'').replace(/\n/g,'<br>');
+  let h = `<div class="cbox math"><div class="ct">오늘 개념 — 비상교육 수학1 · 수능 대비</div><div class="cb">${concept}</div></div>
+  <div class="sec-lbl">오늘 문제 (3문제 · 15분 목표)</div>`;
+  (data.questions||[]).forEach((q,i) => {
+    const id = 'mq'+i;
+    const done = doneSet.has(id);
+    const tagClass = i===0?'tc':i===1?'ta':'ts';
+    h += `<div class="qc ${done?'done':''}" id="${id}">
+      <div class="qh"><span class="qnum">${q.num}<span class="qtag ${tagClass}">${q.type}</span></span>
+      <span class="qtxt">${(q.q||'').replace(/\n/g,'<br>')}</span></div>
+      <div class="qacts">
+        <button class="bs" onclick="tog('mh${i}')">힌트</button>
+        <button class="bs" onclick="tog('ma${i}')">정답</button>
+        <button class="bs" onclick="tog('mw${i}')">왜?</button>
+        <button class="bs bdone ${done?'cp':''}" id="mb${i}" onclick="qDone('${id}','mb${i}')">${done?'완료!':'완료 +2pt'}</button>
+      </div>
+      <div class="hb" id="mh${i}">${q.hint||''}</div>
+      <div class="ab" id="ma${i}"><div class="al">정답</div>${(q.answer||'').replace(/\n/g,'<br>')}</div>
+      <div class="wb" id="mw${i}"><div class="wl">왜 그럴까?</div>${(q.why||'').replace(/\n/g,'<br>')}</div>
+    </div>`;
+  });
+  document.getElementById('math-content').innerHTML = h;
+}
+
+function renderEng(data) {
+  const concept = (data.concept||'').replace(/\n/g,'<br>');
+  let h = `<div class="cbox eng"><div class="ct">오늘 핵심 표현 — 동아출판 영어1 · 수능 대비</div><div class="cb">${concept}</div></div>
+  <div class="sec-lbl">영어 학습 문제 (4문제 · 15분 목표)</div>`;
+  (data.questions||[]).forEach((q,i) => {
+    const id = 'eq'+i;
+    const done = doneSet.has(id);
+    const tagClass = i<2?'tc':i===2?'ta':'ts';
+    const isWrite = q.type === '자유작문';
+    h += `<div class="qc ${done?'done':''}" id="${id}">
+      <div class="qh"><span class="qnum">${q.num}<span class="qtag ${tagClass}">${q.type}</span></span>
+      <span class="qtxt">${(q.q||'').replace(/\n/g,'<br>')}</span></div>
+      ${isWrite ? `<textarea placeholder="여기에 문장을 써보세요..."></textarea>` : ''}
+      <div class="qacts">
+        <button class="bs" onclick="tog('ea${i}')">정답/예시</button>
+        <button class="bs bdone ${done?'cp':''}" id="eb${i}" onclick="qDone('${id}','eb${i}')">${done?'완료!':'완료 +2pt'}</button>
+      </div>
+      <div class="ab" id="ea${i}"><div class="al">정답/예시</div>${(q.answer||'').replace(/\n/g,'<br>')}</div>
+    </div>`;
+  });
+  document.getElementById('eng-content').innerHTML = h;
+}
+
+function renderReward() {
+  const ms = [
+    {ico:'🥉',name:'50pt — 첫 번째 보상',desc:'아이와 함께 정한 선물',max:50},
+    {ico:'🥈',name:'150pt — 데이터 충전 or 용돈',desc:'약 1주 성실히 완료하면 달성',max:150},
+    {ico:'🥇',name:'500pt — 원하는 것 크게 1가지',desc:'약 3주 완료 시 달성',max:500},
+    {ico:'👑',name:'1500pt — 180일 완주 대상',desc:'6개월 완주! 특별한 약속',max:1500},
+  ];
+  let msH = ms.map(m=>`<div class="ms">
+    <div class="ms-ico">${m.ico}</div>
+    <div class="ms-info">
+      <div class="ms-name">${m.name}</div>
+      <div class="ms-desc">${m.desc}</div>
+      <div class="ms-bw"><div class="ms-bf" id="b${m.max}" style="width:${Math.min(100,Math.round(pts/m.max*100))}%"></div></div>
+    </div>
+    <div class="ms-pt" id="p${m.max}">${pts}/${m.max}</div>
+  </div>`).join('');
+
+  document.getElementById('rwd-content').innerHTML = `
+    <div class="rcard"><div class="rcard-t">⭐ 포인트 & 보상 마일스톤</div>${msH}</div>
+    <div class="rcard">
+      <div class="rcard-t">💡 포인트 획득 방법</div>
+      <div class="earn-g">
+        <div class="earn-i">사회 카드 1장<br><strong>+3pt</strong></div>
+        <div class="earn-i">수학 문제 1개<br><strong>+2pt</strong></div>
+        <div class="earn-i">영어 문제 1개<br><strong>+2pt</strong></div>
+        <div class="earn-i">하루 전체 완료<br><strong>+5pt 보너스</strong></div>
+        <div class="earn-i">7일 연속<br><strong>+10pt 보너스</strong></div>
+        <div class="earn-i">30일 연속<br><strong>+50pt 보너스</strong></div>
+      </div>
+    </div>`;
+}
+
+// 인터랙션
+function tog(id){const e=document.getElementById(id);if(e)e.style.display=e.style.display==='block'?'none':'block';}
+
+function doQuiz(btn, correct, fbId, msg, correctMsg, wrongMsg) {
+  btn.closest('.qz-opts').querySelectorAll('.qopt').forEach(b=>b.classList.remove('ok','no'));
+  btn.classList.add(correct?'ok':'no');
+  const fb = document.getElementById(fbId);
+  if(fb){
+    fb.style.display='block';
+    fb.className = 'qz-fb '+(correct?'good':'bad');
+    fb.textContent = correct ? (correctMsg||'정답이에요!') : (wrongMsg||'아쉬워요! 다시 읽어보세요.');
+  }
+}
+
+function sDone(id, btnId) {
+  if(doneSet.has(id)) return;
+  doneSet.add(id);
+  addPts(3);
+  const btn = document.getElementById(btnId);
+  if(btn){btn.classList.add('done');btn.textContent='완료! ✓';}
+  checkAllDone();
+  toast('+3pt 획득! 🎯');
+}
+
+function qDone(id, btnId) {
+  if(doneSet.has(id)) return;
+  doneSet.add(id);
+  addPts(2);
+  const card = document.getElementById(id);
+  if(card) card.classList.add('done');
+  const btn = document.getElementById(btnId);
+  if(btn){btn.classList.add('cp');btn.textContent='완료!';}
+  checkAllDone();
+  toast('+2pt 획득! ⭐');
+}
+
+function checkAllDone() {
+  if(doneSet.size >= 10) {
+    setTimeout(()=>{addPts(5);toast('🎉 오늘 전체 완료! +5pt 보너스!');},500);
+  }
+  updateKPI();
+  saveState();
+}
+
+function addPts(n){pts+=n;updateKPI();saveState();}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+// 시작
+loadState();
+initDate();
+updateKPI();
+loadContent('soc');
+</script>
+</body>
+</html>
